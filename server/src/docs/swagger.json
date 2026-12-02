@@ -1,0 +1,237 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "CodeSpace API",
+    "version": "1.0.0",
+    "description": "Full-Stack GitHub-Inspired Code Collaboration Platform API with Pull Request Governance Engine."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Local Development Server"
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "summary": "Register a new user",
+        "tags": ["Auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "username", "email", "password"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "username": { "type": "string" },
+                  "email": { "type": "string" },
+                  "password": { "type": "string" },
+                  "role": { "type": "string", "enum": ["owner", "maintainer", "contributor", "readonly"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "User created successfully" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Log into CodeSpace",
+        "tags": ["Auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["login", "password"],
+                "properties": {
+                  "login": { "type": "string" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login successful, sets HttpOnly token cookie" }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Get current authenticated user session",
+        "tags": ["Auth"],
+        "responses": {
+          "200": { "description": "Authenticated user profile" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/repositories": {
+      "get": {
+        "summary": "List accessible repositories",
+        "tags": ["Repositories"],
+        "responses": { "200": { "description": "List of repositories" } }
+      },
+      "post": {
+        "summary": "Create a new Git-backed repository",
+        "tags": ["Repositories"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "description": { "type": "string" },
+                  "visibility": { "type": "string", "enum": ["public", "private"] },
+                  "defaultBranch": { "type": "string", "default": "main" },
+                  "initReadme": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Repository created" } }
+      }
+    },
+    "/repositories/{owner}/{repo}": {
+      "get": {
+        "summary": "Get repository metadata and user role",
+        "tags": ["Repositories"],
+        "parameters": [
+          { "name": "owner", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "repo", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Repository details" } }
+      }
+    },
+    "/repositories/{owner}/{repo}/branches": {
+      "get": {
+        "summary": "List Git branches in repository",
+        "tags": ["Git"],
+        "parameters": [
+          { "name": "owner", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "repo", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Branches list" } }
+      },
+      "post": {
+        "summary": "Create a new Git branch",
+        "tags": ["Git"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["branchName"],
+                "properties": {
+                  "branchName": { "type": "string" },
+                  "fromRef": { "type": "string", "default": "main" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Branch created" } }
+      }
+    },
+    "/repositories/{owner}/{repo}/commits": {
+      "get": {
+        "summary": "List paginated commits",
+        "tags": ["Git"],
+        "responses": { "200": { "description": "Commit log" } }
+      }
+    },
+    "/repositories/{owner}/{repo}/tree": {
+      "get": {
+        "summary": "Browse directory tree at ref and path",
+        "tags": ["Git"],
+        "responses": { "200": { "description": "Tree entries" } }
+      }
+    },
+    "/repositories/{owner}/{repo}/blob": {
+      "get": {
+        "summary": "Get file content and size at ref",
+        "tags": ["Git"],
+        "responses": { "200": { "description": "File blob" } }
+      }
+    },
+    "/repositories/{owner}/{repo}/issues": {
+      "get": { "summary": "List repository issues", "tags": ["Issues"], "responses": { "200": { "description": "Issues list" } } },
+      "post": { "summary": "Create a new issue with atomic counter", "tags": ["Issues"], "responses": { "201": { "description": "Issue created" } } }
+    },
+    "/repositories/{owner}/{repo}/pulls": {
+      "get": { "summary": "List pull requests", "tags": ["Pull Requests"], "responses": { "200": { "description": "Pull requests list" } } },
+      "post": { "summary": "Create a pull request", "tags": ["Pull Requests"], "responses": { "201": { "description": "Pull request created" } } }
+    },
+    "/pulls/{id}": {
+      "get": { "summary": "Get pull request detail with reviews and inline comments", "tags": ["Pull Requests"], "responses": { "200": { "description": "PR detail" } } }
+    },
+    "/pulls/{id}/diff": {
+      "get": { "summary": "Get pull request unified diff and changed files", "tags": ["Pull Requests"], "responses": { "200": { "description": "PR diff" } } }
+    },
+    "/pulls/{id}/reviews": {
+      "post": {
+        "summary": "Submit code review (approve, request changes, comment)",
+        "tags": ["Pull Requests", "Code Review"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["state"],
+                "properties": {
+                  "state": { "type": "string", "enum": ["approved", "changes_requested", "commented"] },
+                  "summary": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Review submitted" } }
+      }
+    },
+    "/pulls/{id}/merge-eligibility": {
+      "get": {
+        "summary": "Evaluate Pull Request Governance Engine merge eligibility",
+        "tags": ["Governance"],
+        "responses": {
+          "200": {
+            "description": "Structured merge eligibility result containing canMerge, reasons, checkResults, requiredApprovals"
+          }
+        }
+      }
+    },
+    "/pulls/{id}/merge": {
+      "post": {
+        "summary": "Execute safe atomic Git merge into target branch",
+        "tags": ["Governance"],
+        "responses": {
+          "200": { "description": "Pull request merged successfully into target branch" },
+          "400": { "description": "Merge blocked by branch protection or conflict" }
+        }
+      }
+    },
+    "/repositories/{owner}/{repo}/branch-protection": {
+      "get": { "summary": "List branch protection rules", "tags": ["Branch Protection"], "responses": { "200": { "description": "Rules list" } } },
+      "post": { "summary": "Create branch protection rule", "tags": ["Branch Protection"], "responses": { "201": { "description": "Rule created" } } }
+    },
+    "/notifications": {
+      "get": { "summary": "Get user notification inbox", "tags": ["Notifications"], "responses": { "200": { "description": "Notifications" } } }
+    },
+    "/search": {
+      "get": { "summary": "Search across repositories, issues, PRs, and users", "tags": ["Search"], "responses": { "200": { "description": "Search results" } } }
+    }
+  }
+}

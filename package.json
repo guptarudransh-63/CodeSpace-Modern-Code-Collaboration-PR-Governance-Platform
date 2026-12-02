@@ -1,0 +1,28 @@
+{
+  "name": "codespace",
+  "version": "1.0.0",
+  "description": "CodeSpace — Modern Code Collaboration & PR Governance Platform",
+  "main": "server/src/server.js",
+  "scripts": {
+    "start": "node server/src/server.js",
+    "server": "cd server && npm run dev",
+    "client": "cd client && npm run dev",
+    "dev": "(cd server && npm run dev) & (cd client && npm run dev)",
+    "build:client": "cd client && npm run build",
+    "build": "npm run build:client",
+    "seed": "cd server && npm run seed",
+    "test": "cd server && npm test",
+    "test:coverage": "cd server && npm run test:coverage"
+  },
+  "keywords": [
+    "github",
+    "git",
+    "pull-request",
+    "code-collaboration",
+    "governance",
+    "code-review",
+    "branch-protection"
+  ],
+  "author": "CodeSpace Team",
+  "license": "MIT"
+}
